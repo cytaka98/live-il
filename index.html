@@ -1,0 +1,238 @@
+<!-- ============ Live From Israel (RokuIL) — Modal Player ============ -->
+<div style="text-align:center;margin:20px 0">
+  <button type="button" data-liveil class="il-btn">ערוצים מישראל</button>
+</div>
+
+<style>
+:root{--bg:#0b0d10;--card:#14181f;--card2:#0f1218;--text:#e9eef6;--dim:#9aa8b7;
+--accent:#0f67ff;--accent2:#00d4ff;--ring:rgba(15,103,255,.35);--radius:18px;--gap:16px}
+.il-btn{appearance:none;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;
+background:linear-gradient(135deg,var(--accent),var(--accent2));color:#081018}
+.il-wrap{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--text);max-width:1200px;margin:18px auto;padding:8px 12px}
+.il-title{margin:0 0 8px;font-size:28px;font-weight:900}
+.il-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.il-input{flex:1 1 320px;min-width:240px;padding:12px 14px;border:1px solid #202633;background:var(--card2);color:var(--text);border-radius:14px}
+.il-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.il-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--gap);margin-top:10px}
+.card{position:relative;border-radius:var(--radius);background:linear-gradient(180deg,#181e28,#0f131a);border:1px solid #1b2331;box-shadow:0 22px 55px rgba(0,0,0,.45);transition:transform .12s,border-color .12s,box-shadow .12s}
+.card:hover{transform:translateY(-4px);border-color:#2b3951;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.c-body{padding:14px;display:flex;gap:12px;align-items:center}
+.logo-s{width:72px;height:72px;border-radius:16px;background:#0b0e13;border:1px solid #1f2a3b;object-fit:contain}
+.c-text{display:flex;flex-direction:column;gap:4px}
+.c-name{font-size:17px;font-weight:900}
+.c-meta{font-size:12px;color:#9aa8b7}
+.c-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-top:1px solid #1b2331;background:linear-gradient(180deg,#121825,#0d121b)}
+.btn{cursor:pointer;border:0;padding:10px 12px;border-radius:12px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0d10}
+.link{font-size:12px;color:#8fc1ff;text-decoration:none}
+.il-empty,.il-status{margin:12px 0;color:#c7d3e2;text-align:center}
+
+/* modal */
+.il-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;z-index:2147483647;padding:16px;backdrop-filter:saturate(1.1) blur(2px)}
+.il-modal{position:relative;margin:auto;width:min(1000px,92vw);height:min(82vh,92vh);border-radius:18px;overflow:hidden;background:#0e1117;border:1px solid #1e2a3b;box-shadow:0 26px 80px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.il-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--accent);color:#fff}
+.il-top-l{display:flex;gap:12px;align-items:center}
+.il-mlogo{width:36px;height:36px;border-radius:8px;background:#fff}
+.il-mtitle{font-weight:900}
+.il-mmeta{font-size:12px;opacity:.9}
+.il-actions{display:flex;gap:8px}
+.il-x{cursor:pointer;border:0;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:18px;display:grid;place-items:center;text-decoration:none}
+.il-player{position:relative;background:#000}
+.il-video{width:100%;aspect-ratio:16/9;background:#000}
+.il-spin{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900}
+.il-msg{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#fff;background:rgba(0,0,0,.55);padding:14px}
+.il-overlay.max .il-modal{width:96vw;height:96vh}
+@media (max-width:560px){.c-name{font-size:16px}}
+</style>
+
+<!-- מודאל -->
+<div id="ilOverlay" class="il-overlay" role="dialog" aria-modal="true">
+  <div class="il-modal">
+    <div class="il-top">
+      <div class="il-top-l">
+        <img id="ilLogo" class="il-mlogo" alt="">
+        <div>
+          <div id="ilTitle" class="il-mtitle">Live From Israel</div>
+          <div id="ilMeta" class="il-mmeta">רשימת ערוצים מהריפו</div>
+        </div>
+      </div>
+      <div class="il-actions">
+        <a id="ilOpen" class="il-x" target="_blank" rel="noopener" title="פתח במקור">↗</a>
+        <button id="ilMax" class="il-x" title="גדל/הקטן">▢</button>
+        <button id="ilClose" class="il-x" title="סגור">✕</button>
+      </div>
+    </div>
+    <div class="il-player">
+      <div id="ilSpin" class="il-spin">טוען…</div>
+      <div id="ilMsg" class="il-msg"></div>
+      <video id="ilVideo" class="il-video" playsinline controls crossorigin="anonymous"></video>
+    </div>
+    <div class="il-wrap" dir="rtl">
+      <h2 class="il-title">ערוצים חיים — מהריפו</h2>
+      <div class="il-bar">
+        <input id="ilSearch" class="il-input" placeholder="חפש ערוץ…">
+      </div>
+      <div id="ilStatus" class="il-status">טוען את רשימת הערוצים…</div>
+      <section id="ilGrid" class="il-grid" hidden></section>
+      <div id="ilEmpty" class="il-empty" hidden>לא נמצאו ערוצים…</div>
+    </div>
+  </div>
+</div>
+
+<!-- hls.js -->
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
+
+<script>
+(function(){
+  // ---------- מקורות ----------
+  // פלייליסט מהריפו RokuIL/Live-From-Israel:
+  const M3U_URL = "https://raw.githubusercontent.com/RokuIL/Live-From-Israel/master/NextPVRChannels.m3u8";
+  // אם תיתקל ב-CORS בסטרים — שים כאן פרוקסי של Cloudflare Worker (לא חובה):
+  const PROXY = ""; // למשל: "https://YOUR-subdomain.workers.dev/hls?url="
+  const prox = (u) => PROXY ? PROXY + encodeURIComponent(u) : u;
+
+  // ---------- DOM ----------
+  const overlay = document.getElementById('ilOverlay');
+  const grid   = document.getElementById('ilGrid');
+  const empty  = document.getElementById('ilEmpty');
+  const status = document.getElementById('ilStatus');
+  const search = document.getElementById('ilSearch');
+
+  const vEl    = document.getElementById('ilVideo');
+  const spin   = document.getElementById('ilSpin');
+  const msg    = document.getElementById('ilMsg');
+  const mLogo  = document.getElementById('ilLogo');
+  const mTitle = document.getElementById('ilTitle');
+  const mMeta  = document.getElementById('ilMeta');
+  const aOpen  = document.getElementById('ilOpen');
+  const btnMax = document.getElementById('ilMax');
+  const btnClose = document.getElementById('ilClose');
+
+  // ---------- Open/Close Modal ----------
+  document.addEventListener('click', (e)=>{
+    const btn = e.target.closest('[data-liveil]');
+    if(!btn) return;
+    e.preventDefault();
+    overlay.style.display = 'block';
+    if (!grid.hasChildNodes()) loadList(); // טוען פעם ראשונה
+  });
+  btnClose.addEventListener('click', ()=> overlay.style.display='none');
+  btnMax.addEventListener('click', ()=> overlay.classList.toggle('max'));
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.style.display='none'; });
+  window.addEventListener('keydown', (e)=>{ if(e.key==='Escape') overlay.style.display='none'; });
+
+  // ---------- Parse M3U ----------
+  function parseM3U(text){
+    const out = [];
+    const lines = text.split(/\r?\n/);
+    let meta = null;
+    for(const ln of lines){
+      if(ln.startsWith('#EXTINF')){
+        const name  = ln.split(',').pop().trim();
+        const logo  = (ln.match(/tvg-logo="([^"]+)"/) || [])[1] || "";
+        const group = (ln.match(/group-title="([^"]+)"/) || [])[1] || "כללי";
+        meta = { name, logo, group };
+      } else if (ln && !ln.startsWith('#') && meta){
+        const url = ln.trim();
+        if (/\.m3u8(\?|$)/i.test(url)) out.push({ ...meta, url });
+        meta = null;
+      }
+    }
+    return out;
+  }
+
+  // ---------- UI ----------
+  const cardHTML = (c) => `
+    <article class="card" data-group="${c.group}">
+      <div class="c-body">
+        <img class="logo-s" src="${c.logo||''}" alt="${c.name}" loading="lazy" onerror="this.style.display='none'">
+        <div class="c-text">
+          <div class="c-name">${c.name}</div>
+          <div class="c-meta">${c.group}</div>
+        </div>
+      </div>
+      <div class="c-foot">
+        <button class="btn play" data-url="${prox(c.url)}" data-raw="${c.url}" data-name="${c.name}" data-group="${c.group}" data-logo="${c.logo||''}">צפייה</button>
+        <a class="link" href="${c.url}" target="_blank" rel="noopener">↗ מקור</a>
+      </div>
+    </article>`;
+
+  function render(list){
+    const term = (search.value||'').toLowerCase();
+    const filtered = list.filter(c => !term || c.name.toLowerCase().includes(term));
+    grid.innerHTML = filtered.map(cardHTML).join('');
+    grid.hidden = false;
+    empty.hidden = filtered.length !== 0;
+
+    grid.querySelectorAll('.play').forEach(btn=>{
+      btn.onclick = ()=> openPlayer({
+        url: btn.dataset.url,
+        raw: btn.dataset.raw,
+        name: btn.dataset.name,
+        group: btn.dataset.group,
+        logo: btn.dataset.logo
+      });
+    });
+  }
+
+  // ---------- Player ----------
+  let hls;
+  function destroyHls(){
+    if(hls){ try{hls.destroy();}catch(e){} hls=null; }
+    vEl.pause(); vEl.removeAttribute('src'); vEl.load();
+  }
+  function showError(text, rawUrl){
+    msg.style.display='grid';
+    msg.innerHTML = text + (rawUrl ? `<div style="margin-top:8px"><a class="link" href="${rawUrl}" target="_blank" rel="noopener">פתח במקור ↗</a></div>` : '');
+    spin.style.display='none';
+  }
+  function openPlayer(ch){
+    mTitle.textContent = ch.name;
+    mMeta.textContent  = ch.group||'';
+    mLogo.src = ch.logo||'';
+    aOpen.href = ch.raw || ch.url;
+
+    msg.style.display='none'; msg.textContent='';
+    spin.style.display='grid';
+
+    destroyHls();
+
+    if(Hls.isSupported()){
+      hls = new Hls({ maxBufferLength: 10 });
+      hls.loadSource(ch.url);
+      hls.attachMedia(vEl);
+      hls.on(Hls.Events.MANIFEST_PARSED, ()=>{ spin.style.display='none'; vEl.play().catch(()=>{}); });
+      hls.on(Hls.Events.ERROR, (_ev, data)=>{
+        if(data && data.fatal){
+          if(data.type==='networkError') showError('שגיאת רשת או חסימת CORS מהמקור.', ch.raw);
+          else if(data.type==='mediaError') showError('הדפדפן לא הצליח לפענח את הווידאו.', ch.raw);
+          else showError('שגיאה בזרם.', ch.raw);
+        }
+      });
+    } else if (vEl.canPlayType('application/vnd.apple.mpegurl')) {
+      vEl.src = ch.url;
+      vEl.addEventListener('loadedmetadata', ()=>{ spin.style.display='none'; vEl.play().catch(()=>{}); }, {once:true});
+    } else {
+      showError('הדפדפן לא תומך ב-HLS.', ch.raw);
+    }
+  }
+
+  // ---------- Load list ----------
+  let ALL = [];
+  async function loadList(){
+    try{
+      const res = await fetch(M3U_URL, {mode:'cors'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const text = await res.text();
+      ALL = parseM3U(text);
+      if(!ALL.length){ status.textContent = 'לא נמצאו ערוצי m3u8 ברשימה.'; return; }
+      status.style.display='none';
+      render(ALL);
+    }catch(e){
+      status.innerHTML = 'נכשלה טעינת הרשימה מהריפו. פתח ישירות: <a class="link" target="_blank" rel="noopener" href="'+M3U_URL+'">NextPVRChannels.m3u8</a>';
+    }
+  }
+
+  // חיפוש
+  search && search.addEventListener('input', ()=> render(ALL));
+})();
+</script>
